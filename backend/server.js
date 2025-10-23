@@ -31,6 +31,71 @@ app.get('/api/products/:id', (req, res) => {
     }
      res.json(product);
 });
+
+app.post('/api/auth/register', (req, res) => {
+    
+        const {name, email, password}= req.body;
+
+        if (!name, !email, !password) {
+            return res.status(400).json({ error: 'All fields are required' });
+        }
+        const user = {
+    id: Date.now(),
+    email,
+    name,
+    createdAt: new Date().toISOString()
+  };
+  console.log('New user registered:', user);
+  res.status(201).json({ 
+    message: 'User registered successfully',
+    user: { id: user.id, email: user.email, name: user.name }
+  });
+    
+})
+
+app.post('/api/auth/login', (req, res) => {
+    const {email, password}= req.body;
+    if (!email, !password) {
+         return res.status(400).json({ error: 'All fields are required' });
+    }
+if (email === 'demo@shopsmart.com' && password === 'password') {
+    const user = {
+      id: 1,
+      email: 'demo@shopsmart.com',
+      name: 'Demo User'
+    };
+      const token = 'mock-jwt-token-' + Date.now();
+       res.json({
+      message: 'Login successful',
+      token,
+      user
+    });
+  } else {
+    res.status(401).json({ error: 'Invalid credentials' });
+  }
+});
+
+
+app.get('/api/user/profile', (req, res) => {
+  const token = req.headers.authorization;
+  
+  if (!token || !token.includes('mock-jwt-token')) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  res.json({
+    user: {
+      id: 1,
+      email: 'demo@shopsmart.com',
+      name: 'Demo User',
+      orders: [
+        { id: 1, product: 'Wireless Headphones', total: 99.99, status: 'Delivered' },
+        { id: 2, product: 'Phone Case', total: 19.99, status: 'Processing' }
+      ]
+    }
+  });
+});
+
 app.listen(PORT, () => {
     console.log(`🛍️ ShopSmart Backend running on http://localhost:${PORT}`);
     console.log(`📊 API endpoints:`);
